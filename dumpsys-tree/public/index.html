@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dumpsys tree</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <b>dumpsys tree</b>
+      <small>层级树可视化</small>
+    </div>
+  </div>
+
+  <div class="conn">
+    <span class="pill pill-idle" id="adbPill" title="adb 状态">
+      <i class="dot"></i><span id="adbText">检查中…</span>
+    </span>
+    <label class="selwrap" title="选择设备">
+      <span>设备</span>
+      <select id="devSel"><option>—</option></select>
+    </label>
+    <button class="btn ghost iconbtn" id="themeBtn" title="切换深浅色 (Ctrl+Shift+L)" aria-label="切换主题"></button>
+    <button class="btn ghost" id="refreshBtn" title="重新读取 adb / 设备状态">
+      <span class="spin" id="refreshSpin"></span>刷新
+    </button>
+  </div>
+</header>
+
+<section class="devbar">
+  <div class="devmain" id="devMain">
+    <div class="devname" id="devName">尚未连接设备</div>
+    <div class="devsub" id="devSub">adb 状态未知</div>
+  </div>
+  <div class="devchips" id="devChips"></div>
+  <div class="devmeta" id="devMeta"></div>
+</section>
+
+<section class="cmdbar">
+  <div class="cmdrow">
+    <span class="prompt">$</span>
+    <input id="cmd" spellcheck="false" autocomplete="off" value="dumpsys window windows"
+           placeholder="dumpsys window windows   /   dumpsys activity activities   /   dumpsys -l">
+    <button class="btn primary" id="runBtn">执行<kbd>Ctrl ↵</kbd></button>
+  </div>
+  <div class="quickrow">
+    <div class="quick" id="quick"></div>
+    <button class="btn ghost guidebtn" id="guideBtn" aria-expanded="false" aria-controls="cmdGuide"
+            title="展开每条快捷命令的说明与用途">详细</button>
+  </div>
+  <div class="cmdguide" id="cmdGuide" hidden></div>
+  <div class="suggest" id="suggest" hidden></div>
+</section>
+
+<section class="toolbar">
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="tree">层级树</button>
+    <button class="tab" data-tab="raw">原文</button>
+    <button class="tab" data-tab="paste">粘贴文本</button>
+  </div>
+  <div class="tools">
+    <input class="search" id="search" placeholder="过滤节点…" spellcheck="false">
+    <button class="btn ghost" data-expand="all">展开</button>
+    <button class="btn ghost" data-expand="none">折叠</button>
+    <button class="btn ghost" data-expand="2">2 层</button>
+    <button class="btn ghost" id="copyBtn">复制 JSON</button>
+  </div>
+</section>
+
+<section class="statsbar" id="statsBar">
+  <span class="stat" id="stCmd">等待执行</span>
+</section>
+<div class="pathbar" id="pathBar" style="display:none"></div>
+
+<main class="panes">
+  <div class="pane on" id="pane-tree">
+    <div class="empty" id="treeEmpty">
+      <div class="emptyIcon">◈</div>
+      <p>输入命令后，dumpsys 的缩进结构会解析成可折叠的层级树。</p>
+      <p class="dim">没有设备也能用：切到「粘贴文本」把 dumpsys 输出贴进来。</p>
+    </div>
+    <div class="tree" id="tree"></div>
+  </div>
+  <div class="pane" id="pane-raw">
+    <pre class="raw" id="raw">—</pre>
+  </div>
+  <div class="pane" id="pane-paste">
+    <div class="pasteWrap">
+      <div class="pasteHint">把 <code>adb shell dumpsys …</code> 的输出粘进来，本地解析，不上传。</div>
+      <textarea id="pasteArea" spellcheck="false" placeholder="WINDOW MANAGER WINDOWS (dumpsys window windows)&#10;  Window #0 Window{...}:&#10;    mDisplayId=0 ..."></textarea>
+      <div class="pasteRow">
+        <button class="btn primary" id="parseBtn">解析为树</button>
+        <button class="btn ghost" id="sampleBtn">填入示例</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot" id="foot">本地桥接：127.0.0.1 · 仅监听本机</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
