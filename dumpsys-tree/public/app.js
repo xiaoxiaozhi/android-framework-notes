@@ -9,8 +9,32 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-// 单文件版用 file:// 打开时没有同源服务，退回到本地 7788
-const API = location.protocol === 'file:' ? 'http://127.0.0.1:7788' : '';
+// 单文件版用 file:// 打开时没有同源服务，回退到本地桥接。
+// 端口不写死：server.js 被占会自动往后挪，这里按 7788~7800 逐个探。
+const IS_FILE = location.protocol === 'file:';
+const BASE_PORT = 7788;
+const LAST_PORT = 7800;
+let bridgePort = Number(new URLSearchParams(location.search).get('port')) || 0;
+
+function apiBase() {
+  return IS_FILE ? 'http://127.0.0.1:' + (bridgePort || BASE_PORT) : '';
+}
+
+function bridgePorts() {
+  const list = [];
+  const fromUrl = Number(new URLSearchParams(location.search).get('port')) || 0;
+  if (fromUrl) list.push(fromUrl);
+  if (bridgePort) list.push(bridgePort);
+  for (let p = BASE_PORT; p <= LAST_PORT; p++) list.push(p);
+  return [...new Set(list)];
+}
+
+// 挨个端口敲 /api/status，认哪一个是自己的桥接
+async function discoverBridge() {
+  if (!IS_FILE) return;
+  const port = await findBridgePort();
+  if (port) bridgePort = port;
+}
 
 const state = {
   model: null,      // 树根
@@ -476,25 +500,100 @@ async function refreshStatus(silent) {
   const spin = $('#refreshSpin');
   spin.classList.add('on');
   try {
-    const r = await fetch(API + '/api/status', { cache: 'no-store' });
+    if (IS_FILE) await discoverBridge();
+    const r = await fetch(apiBase() + '/api/status', { cache: 'no-store' });
     const st = await r.json();
     renderDevices(st);
+    $('#bootBtn').hidden = true;
     if (!st.ok) throw new Error(st.error || 'adb 不可用');
     if (!silent) setStats([{ html: `adb / 设备状态已刷新 · <b>${(st.devices || []).length}</b> 台设备` }]);
   } catch (e) {
     pill('bad', '桥接服务未连接');
     $('#devName').textContent = '连不上本地桥接服务';
-    $('#devSub').textContent = location.protocol === 'file:'
-      ? '单文件版要执行 adb，需先在项目目录跑 node server.js（监听 127.0.0.1:7788）'
+    $('#devSub').textContent = IS_FILE
+      ? '点右上角「启动服务」，或在项目目录跑 node server.js'
       : '先在项目目录运行 node server.js';
     $('#devChips').innerHTML = '';
     $('#devMeta').innerHTML = '已切到离线模式，可用「粘贴文本」手工解析';
     $('#devSel').innerHTML = '<option value="">离线</option>';
+    $('#bootBtn').hidden = !IS_FILE;
     if (!silent) setStats([{ t: String(e.message || e), cls: 'bad' }]);
-    if (location.protocol === 'file:' && !state.model) switchTab('paste');
+    if (IS_FILE && !state.model) switchTab('paste');
   } finally {
     spin.classList.remove('on');
   }
+}
+
+/* ------------------------------------------------------------ 启动桥接 */
+
+// 页面是 file:// 时没法直接拉 node，只能靠自定义协议把本机抬起（dev/boot-launcher.js）。
+// 没注册过协议时浏览器会静静失败，所以这里轮询若干次，等 2s 没起色就给手动命令。
+let booting = false;
+
+function bootHint() {
+  const box = $('#devMeta');
+  // 从当前页面 URL 推项目目录，避免写死路径
+  let here = '';
+  try {
+    here = decodeURIComponent(location.href.replace(/[^/]*$/, '')).replace(/^file:\/\//, '').replace(/\/$/, '');
+  } catch { /* ignore */ }
+  box.innerHTML = '<b>没起来。</b>先双击 <code>install-protocol.bat</code> 注册协议，再点一次「启动服务」。<br>' +
+    '或者手动开一个终端：<code>cd /d ' + esc(here.replace(/\//g, '\\')) + '</code> 然后 <code>node server.js</code>';
+}
+
+async function bootBridge() {
+  if (booting) return;
+  booting = true;
+  const btn = $('#bootBtn');
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '启动中…';
+  $('#devSub').textContent = '正在请求本机启动 node server.js …';
+
+  // 用真链接点击唤起自定义协议：这是在用户手势里发生的导航，浏览器才肯放行。
+  // （iframe / location.href 在 file:// 与无头环境下都会被静默拦掉）
+  const a = document.createElement('a');
+  a.href = 'dumpsys-tree://start/';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 2000);
+
+  const t0 = Date.now();
+  while (Date.now() - t0 < 12000) {
+    await new Promise((r) => setTimeout(r, 600));
+    const port = await findBridgePort();
+    if (port) {
+      bridgePort = port;
+      btn.textContent = old;
+      btn.disabled = false;
+      booting = false;
+      await refreshStatus(false);
+      return;
+    }
+  }
+
+  btn.textContent = old;
+  btn.disabled = false;
+  booting = false;
+  pill('bad', '桥接服务未连接');
+  $('#devName').textContent = '没能自动启动';
+  bootHint();
+}
+
+// 只探测、不记全局，bootBridge 里用
+async function findBridgePort() {
+  for (const port of bridgePorts()) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 800);
+      const r = await fetch('http://127.0.0.1:' + port + '/api/status', { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      const j = await r.json();
+      if (j && j.server && j.server.host === '127.0.0.1') return port;
+    } catch { /* next */ }
+  }
+  return 0;
 }
 
 /* ------------------------------------------------------------ 执行 */
@@ -513,7 +612,7 @@ async function runCommand(cmdArg) {
   setStats([{ html: `执行 <b>${esc(shortCmd(cmd))}</b> …` }]);
 
   try {
-    const r = await fetch(API + '/api/exec', {
+    const r = await fetch(apiBase() + '/api/exec', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ cmd, serial: state.serial }),
@@ -564,6 +663,11 @@ function ingest(text, cmd, meta) {
   $('#pathBar').style.display = 'none';
   state.selectedRow = null;
 
+  // 对比视图的快照库（最多 8 份，放 localStorage）
+  if (window.DiffLab && typeof window.DiffLab.saveSnapshot === 'function') {
+    try { window.DiffLab.saveSnapshot(text, state.meta ? state.meta.cmd : cmd); } catch { /* ignore */ }
+  }
+
   applyFilter($('#search').value.trim());
   if (state.nodes === 0) {
     treeEl.innerHTML = '<div class="empty"><p>这次输出没有缩进层级，切到「原文」看原始内容。</p></div>';
@@ -602,6 +706,7 @@ function historyNav(dir) {
 
 const QUICK = [
   'dumpsys window windows',
+  'dumpsys window containers',
   'dumpsys activity activities',
   'dumpsys activity top',
   'dumpsys -l',
@@ -619,6 +724,11 @@ const GUIDE = {
     what: '窗口管理器里所有窗口的快照。',
     shows: '每个 Window 的层级、mAttrs（类型/标志/重力）、Requested 与 Frames 尺寸、isVisible / isOnScreen、焦点与输入法状态。',
     use: '界面错位、悬浮窗盖不住、状态栏/导航栏异常、窗口不显示、想确认某个窗口的 frame 到底多大。',
+  },
+  'dumpsys window containers': {
+    what: '窗口容器树：从 Display 一路往下到 WindowToken / Window 的父子结构。',
+    shows: '每个容器的 type / mode / override-mode、requested-bounds 与 bounds、以及 #n 的层级编号；Task、Activity、WindowToken、NavigationBar、NotificationShade 各自挂在哪一层一目了然。',
+    use: '判断某个窗口归属哪个 Task/Display、分屏或自由窗口的容器嵌套对不对、Activity 被塞进了哪个 Task、容器 bounds 与窗口实际 frame 对不上。比 `window windows` 更结构化，行数也少得多。',
   },
   'dumpsys activity activities': {
     what: 'Activity 栈与任务（Task）的完整状态。',
@@ -795,7 +905,7 @@ let servicesLoaded = false;
 async function loadServices(force) {
   if (servicesLoaded && !force) return services;
   try {
-    const r = await fetch(API + '/api/services', { cache: 'no-store' });
+    const r = await fetch(apiBase() + '/api/services', { cache: 'no-store' });
     const d = await r.json();
     services = Array.isArray(d.services) ? d.services : [];
     servicesLoaded = services.length > 0;
@@ -876,6 +986,7 @@ function init() {
   });
 
   $('#refreshBtn').addEventListener('click', () => refreshStatus(false));
+  $('#bootBtn').addEventListener('click', bootBridge);
   $('#guideBtn').addEventListener('click', toggleGuide);
   $('#themeBtn').addEventListener('click', toggleTheme);
   $('#devSel').addEventListener('change', (e) => {
@@ -904,6 +1015,11 @@ function init() {
   });
 
   $('#copyBtn').addEventListener('click', copyJSON);
+
+  $('#diffLastBtn').addEventListener('click', () => {
+    switchTab('diff');
+    if (window.DiffLab) window.DiffLab.diffWithPrevious();
+  });
 
   $('#parseBtn').addEventListener('click', () => {
     const txt = $('#pasteArea').value;
@@ -938,6 +1054,8 @@ function init() {
 // 给无头验证留的钩子
 window.__lab = {
   state,
+  bridgePort: () => bridgePort,
+  getRaw: () => state.raw,
   runCommand,
   applyFilter,
   ingest,
@@ -947,6 +1065,7 @@ window.__lab = {
   toggleGuide,
   setGuide,
   refreshStatus: () => refreshStatus(true),
+  switchTab,
 };
 
 init();

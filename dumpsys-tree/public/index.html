@@ -25,6 +25,8 @@
       <span>设备</span>
       <select id="devSel"><option>—</option></select>
     </label>
+    <button class="btn primary bootbtn" id="bootBtn" hidden
+            title="通过 dumpsys-tree:// 在本机静默启动 node server.js">▶ 启动服务</button>
     <button class="btn ghost iconbtn" id="themeBtn" title="切换深浅色 (Ctrl+Shift+L)" aria-label="切换主题"></button>
     <button class="btn ghost" id="refreshBtn" title="重新读取 adb / 设备状态">
       <span class="spin" id="refreshSpin"></span>刷新
@@ -61,6 +63,7 @@
   <div class="tabs" id="tabs">
     <button class="tab on" data-tab="tree">层级树</button>
     <button class="tab" data-tab="raw">原文</button>
+    <button class="tab" data-tab="diff">对比</button>
     <button class="tab" data-tab="paste">粘贴文本</button>
   </div>
   <div class="tools">
@@ -68,6 +71,7 @@
     <button class="btn ghost" data-expand="all">展开</button>
     <button class="btn ghost" data-expand="none">折叠</button>
     <button class="btn ghost" data-expand="2">2 层</button>
+    <button class="btn ghost" id="diffLastBtn" title="把上一次同样命令的结果放到 A，当前结果放到 B，直接看差异">对比上次</button>
     <button class="btn ghost" id="copyBtn">复制 JSON</button>
   </div>
 </section>
@@ -89,6 +93,81 @@
   <div class="pane" id="pane-raw">
     <pre class="raw" id="raw">—</pre>
   </div>
+  <div class="pane" id="pane-diff">
+    <div class="diffWrap">
+      <div class="diffBar">
+        <span class="dside" id="diffLeftLabel">A · 基线</span>
+        <div class="dopts">
+          <label class="dchk" title="把 0x 地址、Window{3fda154}、Session{...} 这类每次都会变的句柄归一化后再比，只看真正的差异">
+            <input type="checkbox" id="optAddr" checked> 忽略地址/句柄
+          </label>
+          <label class="dchk" title="忽略耗时、时间戳这类数值">
+            <input type="checkbox" id="optTime"> 忽略时间/耗时
+          </label>
+          <label class="dchk" title="把所有数字都归一化，只看结构变化（激进，容易掩盖数值差异）">
+            <input type="checkbox" id="optNum"> 忽略所有数字
+          </label>
+          <label class="dchk" title="只显示差异行，前后各留指定行上下文">
+            <input type="checkbox" id="optFold" checked> 只看差异
+          </label>
+          <label class="dchk" title="上下文行数">
+            <select id="optCtx">
+              <option value="0">0 行</option>
+              <option value="2" selected>2 行</option>
+              <option value="5">5 行</option>
+              <option value="10">10 行</option>
+            </select>
+          </label>
+        </div>
+        <span class="dside right" id="diffRightLabel">B · 当前</span>
+      </div>
+      <div class="diffEmpty" id="diffEmpty">
+        <div class="emptyIcon">⇄</div>
+        <p>把同一命令的两次输出放到左右两边，就能看到差异。</p>
+        <p class="dim">左边默认是「层级树」里当前这份输出；右边可以直接粘另一份，或者把当前结果挪到基线再重跑一次命令。</p>
+        <div class="diffEmptyBtns">
+          <button class="btn primary" id="diffWithPrev">对比上次</button>
+          <button class="btn ghost" id="diffUseCurrent">左侧用当前结果</button>
+          <button class="btn ghost" id="diffFillSample">填入示例差异</button>
+        </div>
+      </div>
+      <div class="diffStage" id="diffStage" hidden>
+        <div class="diffStats" id="diffStats"></div>
+        <div class="diffCols" id="diffCols"></div>
+      </div>
+      <div class="diffInputs" id="diffInputs">
+        <div class="dinput">
+          <div class="dhead">
+            <b>A · 基线</b>
+            <select class="dsnap" id="dSnapA" title="从最近的执行结果里挑一份">
+              <option value="">快照…</option>
+            </select>
+            <span class="dhint" id="dHintA">未设置</span>
+            <button class="btn ghost mini" id="dClearA">清空</button>
+          </div>
+          <textarea id="dTextA" spellcheck="false" placeholder="粘贴第一次的 dumpsys 输出…"></textarea>
+        </div>
+        <div class="dinput">
+          <div class="dhead">
+            <b>B · 当前</b>
+            <select class="dsnap" id="dSnapB" title="从最近的执行结果里挑一份">
+              <option value="">快照…</option>
+            </select>
+            <span class="dhint" id="dHintB">未设置</span>
+            <button class="btn ghost mini" id="dClearB">清空</button>
+          </div>
+          <textarea id="dTextB" spellcheck="false" placeholder="粘贴第二次的 dumpsys 输出…"></textarea>
+        </div>
+      </div>
+      <div class="diffActions">
+        <button class="btn primary" id="diffRun">对比</button>
+        <button class="btn ghost" id="diffSnapBaseline">把当前结果设为基线</button>
+        <button class="btn ghost" id="diffSwapAB">A ⇄ B</button>
+        <button class="btn ghost" id="diffCopy">复制差异摘要</button>
+        <span class="dhint" id="diffMsg"></span>
+      </div>
+    </div>
+  </div>
   <div class="pane" id="pane-paste">
     <div class="pasteWrap">
       <div class="pasteHint">把 <code>adb shell dumpsys …</code> 的输出粘进来，本地解析，不上传。</div>
@@ -103,6 +182,8 @@
 
 <footer class="foot" id="foot">本地桥接：127.0.0.1 · 仅监听本机</footer>
 
+<script src="/static/diff.js"></script>
+<script src="/static/diff-view.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

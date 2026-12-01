@@ -31,3 +31,7 @@ credentials*
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# --- dumpsys-tree 运行时 ---
+.bridge-port
+

@@ -12,10 +12,13 @@ const pub = path.join(root, 'public');
 const html = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(pub, 'style.css'), 'utf8');
 const js = fs.readFileSync(path.join(pub, 'app.js'), 'utf8');
+const diff = fs.readFileSync(path.join(pub, 'diff.js'), 'utf8');
+const diffView = fs.readFileSync(path.join(pub, 'diff-view.js'), 'utf8');
 
 let out = html
   .replace('<link rel="stylesheet" href="/static/style.css">', () => `<style>\n${css}\n</style>`)
-  .replace('<script src="/static/app.js"></script>', () => `<script>\n${js}\n</script>`);
+  .replace('<script src="/static/diff.js"></script>\n<script src="/static/diff-view.js"></script>\n<script src="/static/app.js"></script>',
+    () => `<script>\n${diff}\n</script>\n<script>\n${diffView}\n</script>\n<script>\n${js}\n</script>`);
 
 out = out.replace('<title>dumpsys tree</title>',
   () => '<title>dumpsys tree</title>\n<!-- 单文件版：直接双击也能用「粘贴文本」，执行 adb 需先在项目目录运行 node server.js -->');

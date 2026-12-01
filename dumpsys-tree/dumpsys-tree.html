@@ -225,6 +225,8 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--accent-fill); border-color: var(--accent-line); color: var(--btn-primary-fg); }
 .btn.primary:hover { background: var(--accent-fill-hover); }
+.btn.bootbtn { padding: 5px 11px; font-size: 12px; }
+.btn[hidden] { display: none; }
 .btn.ghost { background: transparent; }
 .btn kbd {
   font-family: var(--mono);
@@ -631,6 +633,109 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   .btn kbd { display: none; }
 }
 
+/* ----------------------------------------------------------- diff */
+.diffWrap { display: flex; flex-direction: column; min-height: 100%; padding: 10px 16px 40px; gap: 10px; }
+
+.diffBar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--input-bg);
+}
+.dside { font-size: 11.5px; color: var(--fg-dim); font-family: var(--mono); white-space: nowrap; }
+.dside.right { margin-left: auto; }
+.dopts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dchk { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--fg-dim); cursor: pointer; }
+.dchk input { accent-color: var(--accent); }
+.dchk select {
+  background: var(--bg-3); border: 1px solid var(--line-2); color: var(--fg);
+  border-radius: 6px; padding: 2px 4px; font-size: 11.5px; font-family: var(--mono);
+}
+
+.diffEmpty { max-width: 520px; margin: 54px auto; text-align: center; color: var(--fg-dim); }
+.diffEmpty p { margin: 6px 0; font-size: 13px; line-height: 1.7; }
+.diffEmpty .dim { color: var(--fg-faint); font-size: 12px; }
+.diffEmptyBtns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+.diffStats {
+  display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+  font-family: var(--mono); font-size: 11.5px; color: var(--fg-dim);
+  padding: 6px 10px; border-radius: 8px; background: var(--input-bg);
+  border: 1px solid var(--line);
+}
+.diffStats b { font-weight: 600; }
+.diffStats .s-add b { color: var(--ok-fg); }
+.diffStats .s-del b { color: var(--bad-fg); }
+.diffStats .s-mod b { color: var(--warn-fg); }
+
+.diffCols {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px; align-items: start;
+}
+.dcol {
+  min-width: 0; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--bg-3); overflow: hidden;
+}
+.dcolHead {
+  padding: 6px 10px; font-size: 11.5px; color: var(--fg-dim);
+  border-bottom: 1px solid var(--line); font-family: var(--mono);
+  display: flex; align-items: center; gap: 8px;
+}
+.dcolBody { font-family: var(--mono); font-size: 12px; line-height: 1.6; padding: 4px 0 12px; }
+.dline { display: flex; gap: 8px; padding: 0 8px 0 6px; white-space: pre-wrap; word-break: break-word; }
+.dline .dno {
+  flex: none; width: 44px; text-align: right; color: var(--fg-faint);
+  font-size: 10.5px; user-select: none; padding-top: 1px;
+}
+.dline .dtxt { flex: 1; min-width: 0; }
+.dline.add { background: var(--ok-fill); }
+.dline.del { background: var(--bad-fill); }
+.dline.mod { background: var(--warn-fill); }
+.dline.blank { background: var(--tabs-bg); }
+.dline .dtxt ins { background: rgba(126,224,195,.32); color: var(--ok-fg); text-decoration: none; border-radius: 2px; }
+.dline .dtxt del { background: rgba(255,107,107,.30); color: var(--bad-fg); text-decoration: none; border-radius: 2px; }
+.dline .dscope { display: block; font-size: 10.5px; color: var(--fg-faint); margin-bottom: 1px; }
+
+.diffInputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dinput { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--bg-3); }
+.dhead { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--fg-dim); }
+.dhead .dhint { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--fg-faint); }
+.dhint { font-size: 11px; color: var(--fg-faint); }
+#dTextA, #dTextB {
+  width: 100%; min-height: 150px; resize: vertical;
+  background: transparent; border: 0; color: var(--fg);
+  font-family: var(--mono); font-size: 12px; line-height: 1.6;
+  padding: 8px 10px; outline: 0;
+}
+.diffActions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 2px; }
+.btn.mini { padding: 2px 8px; font-size: 11px; }
+
+@media (max-width: 720px) {
+  .diffCols, .diffInputs { grid-template-columns: minmax(0, 1fr); }
+  .diffWrap { padding: 8px 10px 30px; }
+  .dline .dno { width: 34px; }
+}
+.dhead .dsnap {
+  background: var(--bg-3); border: 1px solid var(--line-2); color: var(--fg);
+  border-radius: 6px; padding: 2px 4px; font-size: 11px; font-family: var(--mono);
+  max-width: 190px;
+}
+@media (max-width: 720px) {
+  .diffBar { gap: 6px; }
+  .dside.right { margin-left: 0; width: 100%; text-align: right; }
+  .dopts { width: 100%; gap: 8px; }
+  .dline .dno { width: 30px; }
+  .diffActions .btn { flex: 1 1 auto; }
+}
+.dhead b { white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .dhead .dsnap { display: none; }
+  .dhead .dhint { font-size: 10px; }
+}
+@media (max-width: 720px) {
+  .diffBar .dside, .diffBar .dside.right { display: none; }
+}
+
 </style>
 </head>
 <body>
@@ -652,6 +757,8 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
       <span>设备</span>
       <select id="devSel"><option>—</option></select>
     </label>
+    <button class="btn primary bootbtn" id="bootBtn" hidden
+            title="通过 dumpsys-tree:// 在本机静默启动 node server.js">▶ 启动服务</button>
     <button class="btn ghost iconbtn" id="themeBtn" title="切换深浅色 (Ctrl+Shift+L)" aria-label="切换主题"></button>
     <button class="btn ghost" id="refreshBtn" title="重新读取 adb / 设备状态">
       <span class="spin" id="refreshSpin"></span>刷新
@@ -688,6 +795,7 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   <div class="tabs" id="tabs">
     <button class="tab on" data-tab="tree">层级树</button>
     <button class="tab" data-tab="raw">原文</button>
+    <button class="tab" data-tab="diff">对比</button>
     <button class="tab" data-tab="paste">粘贴文本</button>
   </div>
   <div class="tools">
@@ -695,6 +803,7 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
     <button class="btn ghost" data-expand="all">展开</button>
     <button class="btn ghost" data-expand="none">折叠</button>
     <button class="btn ghost" data-expand="2">2 层</button>
+    <button class="btn ghost" id="diffLastBtn" title="把上一次同样命令的结果放到 A，当前结果放到 B，直接看差异">对比上次</button>
     <button class="btn ghost" id="copyBtn">复制 JSON</button>
   </div>
 </section>
@@ -716,6 +825,81 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   <div class="pane" id="pane-raw">
     <pre class="raw" id="raw">—</pre>
   </div>
+  <div class="pane" id="pane-diff">
+    <div class="diffWrap">
+      <div class="diffBar">
+        <span class="dside" id="diffLeftLabel">A · 基线</span>
+        <div class="dopts">
+          <label class="dchk" title="把 0x 地址、Window{3fda154}、Session{...} 这类每次都会变的句柄归一化后再比，只看真正的差异">
+            <input type="checkbox" id="optAddr" checked> 忽略地址/句柄
+          </label>
+          <label class="dchk" title="忽略耗时、时间戳这类数值">
+            <input type="checkbox" id="optTime"> 忽略时间/耗时
+          </label>
+          <label class="dchk" title="把所有数字都归一化，只看结构变化（激进，容易掩盖数值差异）">
+            <input type="checkbox" id="optNum"> 忽略所有数字
+          </label>
+          <label class="dchk" title="只显示差异行，前后各留指定行上下文">
+            <input type="checkbox" id="optFold" checked> 只看差异
+          </label>
+          <label class="dchk" title="上下文行数">
+            <select id="optCtx">
+              <option value="0">0 行</option>
+              <option value="2" selected>2 行</option>
+              <option value="5">5 行</option>
+              <option value="10">10 行</option>
+            </select>
+          </label>
+        </div>
+        <span class="dside right" id="diffRightLabel">B · 当前</span>
+      </div>
+      <div class="diffEmpty" id="diffEmpty">
+        <div class="emptyIcon">⇄</div>
+        <p>把同一命令的两次输出放到左右两边，就能看到差异。</p>
+        <p class="dim">左边默认是「层级树」里当前这份输出；右边可以直接粘另一份，或者把当前结果挪到基线再重跑一次命令。</p>
+        <div class="diffEmptyBtns">
+          <button class="btn primary" id="diffWithPrev">对比上次</button>
+          <button class="btn ghost" id="diffUseCurrent">左侧用当前结果</button>
+          <button class="btn ghost" id="diffFillSample">填入示例差异</button>
+        </div>
+      </div>
+      <div class="diffStage" id="diffStage" hidden>
+        <div class="diffStats" id="diffStats"></div>
+        <div class="diffCols" id="diffCols"></div>
+      </div>
+      <div class="diffInputs" id="diffInputs">
+        <div class="dinput">
+          <div class="dhead">
+            <b>A · 基线</b>
+            <select class="dsnap" id="dSnapA" title="从最近的执行结果里挑一份">
+              <option value="">快照…</option>
+            </select>
+            <span class="dhint" id="dHintA">未设置</span>
+            <button class="btn ghost mini" id="dClearA">清空</button>
+          </div>
+          <textarea id="dTextA" spellcheck="false" placeholder="粘贴第一次的 dumpsys 输出…"></textarea>
+        </div>
+        <div class="dinput">
+          <div class="dhead">
+            <b>B · 当前</b>
+            <select class="dsnap" id="dSnapB" title="从最近的执行结果里挑一份">
+              <option value="">快照…</option>
+            </select>
+            <span class="dhint" id="dHintB">未设置</span>
+            <button class="btn ghost mini" id="dClearB">清空</button>
+          </div>
+          <textarea id="dTextB" spellcheck="false" placeholder="粘贴第二次的 dumpsys 输出…"></textarea>
+        </div>
+      </div>
+      <div class="diffActions">
+        <button class="btn primary" id="diffRun">对比</button>
+        <button class="btn ghost" id="diffSnapBaseline">把当前结果设为基线</button>
+        <button class="btn ghost" id="diffSwapAB">A ⇄ B</button>
+        <button class="btn ghost" id="diffCopy">复制差异摘要</button>
+        <span class="dhint" id="diffMsg"></span>
+      </div>
+    </div>
+  </div>
   <div class="pane" id="pane-paste">
     <div class="pasteWrap">
       <div class="pasteHint">把 <code>adb shell dumpsys …</code> 的输出粘进来，本地解析，不上传。</div>
@@ -732,6 +916,867 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 
 <script>
 /* ============================================================
+   dumpsys-tree 纯函数 diff 引擎（无 DOM 依赖，可单独 node 测）
+   - normalize：归一化易变字段（地址/句柄、数字、时间）
+   - diff：patience diff（唯一行做锚点 + LIS），对缩进式 dump 效果好
+   - pairMods：把紧邻的 -/+ 块按相似度配成「修改」，避免整块红绿
+   - scopes：按缩进还原每行所属的祖先路径
+   ============================================================ */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.DiffX = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  /* ---------------------------------------------------------- 归一化 */
+
+  const ADDR_RULES = [
+    [/0x[0-9a-fA-F]+/g, '0x#'],
+    [/\bu0a\d+\b/g, 'u0a#'],
+    [/Session\{[^}]*\}/g, 'Session{#}'],
+    [/BinderProxy@[0-9a-f]+/g, 'BinderProxy@#'],
+    [/WindowToken\{[0-9a-f]+/g, 'WindowToken{#'],
+    [/WallpaperWindowToken\{[0-9a-f]+/g, 'WallpaperWindowToken{#'],
+    [/\b[0-9a-f]{7,9}\b/g, '#H'],            // Window{3fda154 ...} 这类句柄
+    [/@[0-9a-f]{5,}/g, '@#'],
+  ];
+
+  function normalizeLine(s, opts) {
+    let t = String(s == null ? '' : s);
+    opts = opts || {};
+    if (opts.addr !== false) for (const [re, to] of ADDR_RULES) t = t.replace(re, to);
+    if (opts.time) {
+      t = t.replace(/\b\d{1,2}:\d{2}:\d{2}(\.\d+)?\b/g, 'T')
+           .replace(/\b\d+(\.\d+)?\s?(ms|ns|us|µs)\b/g, '#DUR')
+           .replace(/\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?\b/g, 'TS');
+    }
+    if (opts.num) t = t.replace(/-?\d+(\.\d+)?/g, '#');
+    return t.replace(/\s+$/, '');
+  }
+
+  function normalize(lines, opts) {
+    const out = new Array(lines.length);
+    const drop = opts && opts.ignoreRe;
+    for (let i = 0; i < lines.length; i++) {
+      out[i] = drop && drop.test(lines[i]) ? '\u0000IGNORED' : normalizeLine(lines[i], opts);
+    }
+    return out;
+  }
+
+  /* -------------------------------------------------------------- diff */
+
+  function diff(a, b) {
+    const out = [];
+    const state = { calls: 0, budget: 40000 };
+    walk(a, 0, a.length, b, 0, b.length, out, 0, state);
+    return out;
+  }
+
+  function walk(a, a0, a1, b, b0, b1, out, depth, state) {
+    state.calls++;
+
+    let p = 0;
+    while (a0 + p < a1 && b0 + p < b1 && a[a0 + p] === b[b0 + p]) p++;
+    for (let i = 0; i < p; i++) out.push({ t: '=', ai: a0 + i, bi: b0 + i });
+    a0 += p; b0 += p;
+
+    let s = 0;
+    while (a1 - s > a0 && b1 - s > b0 && a[a1 - 1 - s] === b[b1 - 1 - s]) s++;
+    const aEnd = a1 - s, bEnd = b1 - s;
+    const suffix = s;
+
+    if (a0 === aEnd) {
+      for (let j = b0; j < bEnd; j++) out.push({ t: '+', bi: j });
+    } else if (b0 === bEnd) {
+      for (let i = a0; i < aEnd; i++) out.push({ t: '-', ai: i });
+    } else if (depth >= 64 || state.calls > state.budget) {
+      for (let i = a0; i < aEnd; i++) out.push({ t: '-', ai: i });
+      for (let j = b0; j < bEnd; j++) out.push({ t: '+', bi: j });
+    } else {
+      const anchors = uniqueAnchors(a, a0, aEnd, b, b0, bEnd);
+      if (!anchors.length) {
+        for (let i = a0; i < aEnd; i++) out.push({ t: '-', ai: i });
+        for (let j = b0; j < bEnd; j++) out.push({ t: '+', bi: j });
+      } else {
+        let pa = a0, pb = b0;
+        for (let k = 0; k < anchors.length; k++) {
+          const ia = anchors[k][0], ib = anchors[k][1];
+          if (ia > pa || ib > pb) walk(a, pa, ia, b, pb, ib, out, depth + 1, state);
+          out.push({ t: '=', ai: ia, bi: ib });
+          pa = ia + 1; pb = ib + 1;
+        }
+        if (pa < aEnd || pb < bEnd) walk(a, pa, aEnd, b, pb, bEnd, out, depth + 1, state);
+      }
+    }
+
+    for (let i = 0; i < suffix; i++) out.push({ t: '=', ai: aEnd + i, bi: bEnd + i });
+  }
+
+  // 两端都只出现一次的行 → 按出现顺序求 LIS，作为锚点
+  function uniqueAnchors(a, a0, a1, b, b0, b1) {
+    const cntA = new Map(), cntB = new Map();
+    for (let i = a0; i < a1; i++) cntA.set(a[i], (cntA.get(a[i]) || 0) + 1);
+    for (let j = b0; j < b1; j++) cntB.set(b[j], (cntB.get(b[j]) || 0) + 1);
+
+    const idxB = new Map();
+    for (let j = b0; j < b1; j++) if (cntB.get(b[j]) === 1) idxB.set(b[j], j);
+
+    const pairs = [];
+    for (let i = a0; i < a1; i++) {
+      const s = a[i];
+      if (cntA.get(s) !== 1 || cntB.get(s) !== 1) continue;
+      const j = idxB.get(s);
+      if (j === undefined) continue;
+      pairs.push([i, j]);
+    }
+    if (!pairs.length) return [];
+
+    // LIS on j（patience sorting）
+    const tails = [], tailIdx = [], prev = new Array(pairs.length).fill(-1);
+    for (let k = 0; k < pairs.length; k++) {
+      const j = pairs[k][1];
+      let lo = 0, hi = tails.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < j) lo = m + 1; else hi = m; }
+      if (lo > 0) prev[k] = tailIdx[lo - 1];
+      tails[lo] = j; tailIdx[lo] = k;
+    }
+    const res = [];
+    let k = tailIdx[tails.length - 1];
+    while (k >= 0) { res.push(pairs[k]); k = prev[k]; }
+    return res.reverse();
+  }
+
+  /* -------------------------------------------------------- 修改配对 */
+
+  function similarity(x, y) {
+    if (x === y) return 1;
+    const n = Math.min(x.length, y.length);
+    if (n < 4) return 0;
+    let p = 0;
+    while (p < n && x[p] === y[p]) p++;
+    let s = 0;
+    while (s < n - p && x[x.length - 1 - s] === y[y.length - 1 - s]) s++;
+    const maxLen = Math.max(x.length, y.length) || 1;
+    return (p + s) / maxLen;
+  }
+
+  function pairMods(ops, A, B, threshold) {
+    const th = threshold == null ? 0.5 : threshold;
+    const out = [];
+    let i = 0;
+    while (i < ops.length) {
+      if (ops[i].t === '=') { out.push(ops[i]); i++; continue; }
+
+      let j = i;
+      const dels = [], adds = [];
+      while (j < ops.length && ops[j].t !== '=') {
+        if (ops[j].t === '-') dels.push(ops[j].ai); else adds.push(ops[j].bi);
+        j++;
+      }
+
+      const paired = new Map();     // ai -> bi
+      const usedB = new Set();
+      let lastBi = -1;
+
+      if (dels.length && adds.length) {
+        const big = dels.length * adds.length > 40000;
+        for (let d = 0; d < dels.length; d++) {
+          const ai = dels[d];
+          let best = -1, bestScore = th;
+          if (big) {
+            // 块太大就按序号配，避免 O(n*m)
+            const bi = adds[d];
+            if (bi !== undefined && !usedB.has(bi) && bi > lastBi && similarity(A[ai], B[bi]) >= 0.3) best = bi;
+          } else {
+            for (const bi of adds) {
+              if (usedB.has(bi) || bi <= lastBi) continue;
+              const sc = similarity(A[ai], B[bi]);
+              if (sc >= bestScore) { bestScore = sc; best = bi; }
+            }
+          }
+          if (best >= 0) { paired.set(ai, best); usedB.add(best); lastBi = best; }
+        }
+      }
+
+      for (const ai of dels) {
+        if (paired.has(ai)) out.push({ t: '~', ai, bi: paired.get(ai) });
+        else out.push({ t: '-', ai });
+      }
+      for (const bi of adds) {
+        if (!usedB.has(bi)) out.push({ t: '+', bi });
+      }
+      i = j;
+    }
+    return out;
+  }
+
+  /* ---------------------------------------------------------- 摘要信息 */
+
+  // 公共前后缀，用于给「修改」行加内联高亮
+  function spans(x, y) {
+    x = String(x || ''); y = String(y || '');
+    const n = Math.min(x.length, y.length);
+    let p = 0;
+    while (p < n && x[p] === y[p]) p++;
+    let s = 0;
+    while (s < n - p && x[x.length - 1 - s] === y[y.length - 1 - s]) s++;
+    return { pre: p, xs: x.slice(p, x.length - s), ys: y.slice(p, y.length - s), suf: s };
+  }
+
+  const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
+  }
+
+  function stats(ops) {
+    let add = 0, del = 0, mod = 0, same = 0;
+    for (const o of ops) {
+      if (o.t === '+') add++;
+      else if (o.t === '-') del++;
+      else if (o.t === '~') mod++;
+      else same++;
+    }
+    return { add, del, mod, same, changed: add + del + mod };
+  }
+
+  /* ------------------------------------------------------------ 层级 */
+
+  // 按行首缩进还原祖先链，path 只保留最近 3 级，够定位又不至于太长
+  function scopes(lines) {
+    const out = new Array(lines.length);
+    const stack = [];
+    for (let i = 0; i < lines.length; i++) {
+      const expanded = String(lines[i] == null ? '' : lines[i]).replace(/\t/g, '    ');
+      const text = expanded.trim();
+      const indent = expanded.length - expanded.trimStart().length;
+      while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
+      out[i] = { indent, text, path: stack.slice(-3).map((s) => s.text) };
+      if (text) stack.push({ indent, text });
+    }
+    return out;
+  }
+
+  // 「只看差异」时展开上下文：标记要显示的行号集合
+  function visibleSet(ops, ctx) {
+    const keep = new Set();
+    if (ctx < 0) { for (let i = 0; i < ops.length; i++) keep.add(i); return keep; }
+    for (let i = 0; i < ops.length; i++) {
+      if (ops[i].t === '=') continue;
+      for (let k = Math.max(0, i - ctx); k <= Math.min(ops.length - 1, i + ctx); k++) keep.add(k);
+    }
+    return keep;
+  }
+
+  return {
+    normalizeLine,
+    normalize,
+    diff,
+    pairMods,
+    similarity,
+    spans,
+    escHtml,
+    stats,
+    scopes,
+    visibleSet,
+  };
+});
+
+</script>
+<script>
+/* ============================================================
+   dumpsys-tree 对比视图
+   - 两份同样式 dumpsys 输出 → 行级 patience diff
+   - 归一化易变句柄，避免「每次都不一样」的地址噪声
+   - 左右分栏同步滚动，「只看差异」折叠相同行
+   - 快照：每次执行都存一份（最多 8 份），可从下拉里挑
+   ============================================================ */
+'use strict';
+
+(function () {
+  const D = window.DiffX;
+  if (!D) return;
+
+  const SNAP_KEY = 'dumpsys-tree.snapshots';
+  const MAX_SNAP = 8;
+  const SNAP_BUDGET = 3.5 * 1024 * 1024;   // localStorage 大约 5MB，留点余量
+
+  const S = {
+    A: '',
+    B: '',
+    ops: null,
+    snaps: [],
+    running: false,
+    limit: 4000,
+  };
+
+  const ROW_LIMIT = 4000;     // 一次最多铺这么多行，再多给「继续显示」按钮
+
+  const el = {};
+  function wire() {
+    el.tab = document.querySelector('[data-tab="diff"]');
+    el.pane = document.getElementById('pane-diff');
+    el.empty = document.getElementById('diffEmpty');
+    el.stage = document.getElementById('diffStage');
+    el.stats = document.getElementById('diffStats');
+    el.cols = document.getElementById('diffCols');
+    el.textA = document.getElementById('dTextA');
+    el.textB = document.getElementById('dTextB');
+    el.hintA = document.getElementById('dHintA');
+    el.hintB = document.getElementById('dHintB');
+    el.msg = document.getElementById('diffMsg');
+    el.snapA = document.getElementById('dSnapA');
+    el.snapB = document.getElementById('dSnapB');
+    el.optAddr = document.getElementById('optAddr');
+    el.optTime = document.getElementById('optTime');
+    el.optNum = document.getElementById('optNum');
+    el.optFold = document.getElementById('optFold');
+    el.optCtx = document.getElementById('optCtx');
+  }
+
+  /* ---------------------------------------------------------- 快照库 */
+
+  function readSnaps() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function snapLabel(s) {
+    const d = new Date(s.at);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    return `${hh}:${mm}:${ss} · ${s.cmd || '(粘贴)'} · ${s.lines} 行`;
+  }
+
+  function renderSnaps() {
+    for (const sel of [el.snapA, el.snapB]) {
+      if (!sel) continue;
+      const keep = sel.value;
+      sel.innerHTML = '<option value="">快照…</option>';
+      for (const s of S.snaps) {
+        const o = document.createElement('option');
+        o.value = s.id;
+        o.textContent = snapLabel(s);
+        sel.appendChild(o);
+      }
+      if (keep) sel.value = keep;
+    }
+  }
+
+  // 每次执行/粘贴都留一份，方便回头对比；太大或纯文本不做持久化
+  function saveSnapshot(text, cmd) {
+    if (!text || text.length > 4 * 1024 * 1024) return null;
+    S.lastCmd = cmd || '';
+    S.lastText = text;
+    const s = {
+      id: String(Date.now()) + Math.random().toString(36).slice(2, 7),
+      at: Date.now(),
+      cmd: cmd || '',
+      lines: text.split('\n').length,
+      text,
+    };
+    S.snaps.unshift(s);
+    S.snaps = S.snaps.slice(0, MAX_SNAP);
+
+    // 超预算就从最旧的开始丢，保证写进去的是一份完整的
+    const store = S.snaps.slice();
+    let json = '';
+    while (store.length) {
+      json = JSON.stringify(store);
+      if (json.length <= SNAP_BUDGET) break;
+      store.pop();
+    }
+    try { localStorage.setItem(SNAP_KEY, json || '[]'); } catch { /* 配额满了就只留内存 */ }
+    renderSnaps();
+    return s;
+  }
+
+  // 「对比上次」：同一命令的上一次输出当基线，这次当当前
+  function diffWithPrevious() {
+    const cmd = S.lastCmd || '';
+    const cur = S.lastText || (window.__lab && window.__lab.getRaw ? window.__lab.getRaw() : '');
+    if (!cur) { el.msg.textContent = '还没有执行结果'; return false; }
+
+    // 跳过刚存进来的这一份（内容与当前相同）
+    let prev = null;
+    let skippedSelf = false;
+    for (const s of S.snaps) {
+      if (s.cmd !== cmd) continue;
+      if (!skippedSelf && s.text === cur) { skippedSelf = true; continue; }
+      prev = s;
+      break;
+    }
+    if (!prev) {
+      // 没有同命令的历史：退化成「当前 vs 空」，并给出提示
+      el.textA.value = '';
+      el.hintA.textContent = '无历史';
+      el.msg.textContent = cmd ? `没有更早的「${cmd}」结果，先再执行一次再对比` : '没有可对比的历史结果';
+    } else {
+      el.textA.value = prev.text;
+      el.hintA.textContent = snapLabel(prev);
+      el.msg.textContent = '';
+    }
+    el.textB.value = cur;
+    el.hintB.textContent = '当前结果';
+    compute();
+    return !!prev;
+  }
+
+  function loadSnaps() {
+    S.snaps = readSnaps();
+    renderSnaps();
+  }
+
+  /* ------------------------------------------------------------ 渲染 */
+
+  function splitLines(t) {
+    const lines = String(t || '').replace(/\r\n?/g, '\n').split('\n');
+    // 末尾换行会产生一个空行，去掉它，避免左右行数永远差 1
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines;
+  }
+
+  function cfg() {
+    return {
+      addr: el.optAddr.checked,
+      time: el.optTime.checked,
+      num: el.optNum.checked,
+    };
+  }
+
+  function pad(n, w) {
+    const s = String(n);
+    return s.length >= w ? s : ' '.repeat(w - s.length) + s;
+  }
+
+  function renderDiff(res) {
+    const { ops, A, B, scopesA, scopesB, folded, ctx } = res;
+    const st = D.stats(ops);
+
+    el.stats.innerHTML = [
+      `<span class="s-add">新增 <b>${st.add}</b></span>`,
+      `<span class="s-del">删除 <b>${st.del}</b></span>`,
+      `<span class="s-mod">修改 <b>${st.mod}</b></span>`,
+      `<span>相同 <b>${st.same}</b></span>`,
+      `<span>A <b>${A.length}</b> 行 · B <b>${B.length}</b> 行</span>`,
+      folded ? `<span>已折叠相同行（上下文 ${ctx} 行）</span>` : '<span>显示全部行</span>',
+    ].join('');
+
+    const L = document.createElement('div');
+    L.className = 'dcol';
+    const R = document.createElement('div');
+    R.className = 'dcol';
+
+    L.innerHTML = '<div class="dcolHead"><span>A · 基线</span><span class="dhint" id="dcA"></span></div>';
+    R.innerHTML = '<div class="dcolHead"><span>B · 当前</span><span class="dhint" id="dcB"></span></div>';
+
+    const lb = document.createElement('div');
+    lb.className = 'dcolBody';
+    const rb = document.createElement('div');
+    rb.className = 'dcolBody';
+    L.appendChild(lb);
+    R.appendChild(rb);
+
+    const w = Math.max(String(A.length).length, String(B.length).length, 3);
+    const fragL = document.createDocumentFragment();
+    const fragR = document.createDocumentFragment();
+
+    // 路径只在「和上一行不同」时才显示，否则每行都顶着一串相同的祖先，纯噪声
+    const lastPath = { L: null, R: null };
+    let side = 'L';
+
+    const makeLine = (cls, no, html, scopes, idx) => {
+      const d = document.createElement('div');
+      d.className = 'dline ' + cls;
+      const n = document.createElement('span');
+      n.className = 'dno';
+      n.textContent = no == null ? '' : pad(no, w);
+      const t = document.createElement('span');
+      t.className = 'dtxt';
+      const path = scopes && scopes.path ? scopes.path : null;
+      const key = path ? path.join('\u0000') : '';
+      // 变化行总带路径（关键定位信息），相同行只在路径变化时打一次，避免满屏重复
+      const alwaysShow = cls === 'add' || cls === 'del' || cls === 'mod';
+      if (path && path.length && cls !== 'blank' && (alwaysShow || lastPath[side] !== key)) {
+        const sc = document.createElement('span');
+        sc.className = 'dscope';
+        sc.textContent = '› ' + path.map((p) => p.slice(0, 52)).join(' › ');
+        t.appendChild(sc);
+      }
+      if (cls !== 'blank') lastPath[side] = key;
+      const body = document.createElement('span');
+      body.innerHTML = html;
+      t.appendChild(body);
+      d.append(n, t);
+      if (idx != null) d.dataset.line = String(idx);
+      return d;
+    };
+
+    const mkL = (cls, no, html, scopes, idx) => { side = 'L'; return makeLine(cls, no, html, scopes, idx); };
+    const mkR = (cls, no, html, scopes, idx) => { side = 'R'; return makeLine(cls, no, html, scopes, idx); };
+
+    let i = 0;
+    const visible = D.visibleSet(ops, folded ? ctx : -1);
+    let emitted = 0;
+    let cutAt = -1;
+
+    while (i < ops.length) {
+      if (emitted >= S.limit) { cutAt = i; break; }
+      const o = ops[i];
+
+      // 不在可见范围：右侧补一条「折叠」提示，左右等高
+      if (!visible.has(i)) {
+        let j = i;
+        while (j < ops.length && !visible.has(j)) j++;
+        const cnt = j - i;
+        const gapHtml = `<span class="dimtxt">⋯ 相同 ${cnt} 行</span>`;
+        fragL.appendChild(mkL('blank', null, gapHtml));
+        fragR.appendChild(mkR('blank', null, gapHtml));
+        emitted++;
+        i = j;
+        continue;
+      }
+
+      if (o.t === '=') {
+        const text = A[o.ai];
+        fragL.appendChild(mkL('', o.ai + 1, D.escHtml(text), scopesA[o.ai], o.ai));
+        fragR.appendChild(mkR('', o.bi + 1, D.escHtml(B[o.bi]), scopesB[o.bi], o.bi));
+        emitted++;
+      } else if (o.t === '-') {
+        fragL.appendChild(mkL('del', o.ai + 1, D.escHtml(A[o.ai]), scopesA[o.ai], o.ai));
+        fragR.appendChild(mkR('blank', null, ''));
+        emitted++;
+      } else if (o.t === '+') {
+        fragL.appendChild(mkL('blank', null, ''));
+        fragR.appendChild(mkR('add', o.bi + 1, D.escHtml(B[o.bi]), scopesB[o.bi], o.bi));
+        emitted++;
+      } else if (o.t === '~') {
+        // 归一化后相同的部分不高亮，只标真正不同的片段
+        const spN = D.spans(D.normalizeLine(A[o.ai], cfg()), D.normalizeLine(B[o.bi], cfg()));
+        const pre = spN.pre, suf = spN.suf;
+        const x = A[o.ai].slice(pre, A[o.ai].length - suf);
+        const y = B[o.bi].slice(pre, B[o.bi].length - suf);
+        const headA = A[o.ai].slice(0, pre);
+        const tailA = suf ? A[o.ai].slice(A[o.ai].length - suf) : '';
+        const headB = B[o.bi].slice(0, pre);
+        const tailB = suf ? B[o.bi].slice(B[o.bi].length - suf) : '';
+        fragL.appendChild(mkL('mod',
+          o.ai + 1,
+          D.escHtml(headA) + (x ? `<del>${D.escHtml(x)}</del>` : '') + D.escHtml(tailA),
+          scopesA[o.ai], o.ai));
+        fragR.appendChild(mkR('mod',
+          o.bi + 1,
+          D.escHtml(headB) + (y ? `<ins>${D.escHtml(y)}</ins>` : '') + D.escHtml(tailB),
+          scopesB[o.bi], o.bi));
+        emitted++;
+      }
+      i++;
+    }
+
+    if (cutAt >= 0) {
+      let rest = 0;
+      for (let k = cutAt; k < ops.length; k++) if (visible.has(k)) rest++;
+      const mkBtn = () => {
+        const b = document.createElement('button');
+        b.className = 'btn ghost more';
+        b.textContent = `继续显示剩余 ${rest} 行`;
+        b.addEventListener('click', () => { S.limit += ROW_LIMIT; compute(); });
+        return b;
+      };
+      fragL.appendChild(mkBtn());
+      fragR.appendChild(mkBtn());
+    }
+
+    const blankA = !A.join('').trim();
+    const blankB = !B.join('').trim();
+    if (blankA || blankB) {
+      el.stats.innerHTML += '<span class="stat warn">有一侧是空的，另一侧全部按新增/删除算</span>';
+    }
+
+    // 完全一致时给个明确结论，免得只看到两行「相同 N 行」
+    if (!blankA && !blankB && st.changed === 0) {
+      el.stats.innerHTML += '<span class="stat ok">两份输出完全一致（按当前忽略选项）</span>';
+    }
+
+    lb.appendChild(fragL);
+    rb.appendChild(fragR);
+
+    el.cols.innerHTML = '';
+    el.cols.append(L, R);
+
+    const dcA = L.querySelector('#dcA');
+    const dcB = R.querySelector('#dcB');
+    if (dcA) dcA.textContent = `${A.length} 行`;
+    if (dcB) dcB.textContent = `${B.length} 行`;
+
+    syncScroll(lb, rb);
+    el.empty.hidden = true;
+    el.stage.hidden = false;
+  }
+
+  // 左右同步滚动
+  function syncScroll(a, b) {
+    let lock = false;
+    const bind = (src, dst) => {
+      src.addEventListener('scroll', () => {
+        if (lock) return;
+        lock = true;
+        const ratio = src.scrollHeight > src.clientHeight
+          ? src.scrollTop / (src.scrollHeight - src.clientHeight)
+          : 0;
+        dst.scrollTop = ratio * Math.max(0, dst.scrollHeight - dst.clientHeight);
+        requestAnimationFrame(() => { lock = false; });
+      });
+    };
+    bind(a, b);
+    bind(b, a);
+  }
+
+  /* ------------------------------------------------------------ 计算 */
+
+  function compute() {
+    S.limit = ROW_LIMIT;
+    const A = splitLines(el.textA.value);
+    const B = splitLines(el.textB.value);
+    if (!el.textA.value.trim() && !el.textB.value.trim()) {
+      el.empty.hidden = false;
+      el.stage.hidden = true;
+      el.msg.textContent = '两侧都空，先填内容';
+      return;
+    }
+    if (A.length === 1 && !A[0]) { el.msg.textContent = '左侧为空'; }
+    if (B.length === 1 && !B[0]) { el.msg.textContent = '右侧为空'; }
+
+    const c = cfg();
+    const na = D.normalize(A, c);
+    const nb = D.normalize(B, c);
+
+    const ops = D.pairMods(D.diff(na, nb), A, B, 0.5);
+    const folded = el.optFold.checked;
+    const ctx = Number(el.optCtx.value) || 0;
+
+    el.msg.textContent = '';
+    renderDiff({
+      ops, A, B,
+      scopesA: D.scopes(A),
+      scopesB: D.scopes(B),
+      folded, ctx,
+    });
+
+    // 差异行之间跳转（键盘 n / p）
+    el.pane._jumpDiff = (dir) => jumpDiff(dir);
+  }
+
+  let jumpIdx = -1;
+  function jumpDiff(dir) {
+    const rows = el.cols.querySelectorAll('.dline.del, .dline.add, .dline.mod');
+    if (!rows.length) return;
+    jumpIdx = Math.max(0, Math.min(rows.length - 1, jumpIdx + dir));
+    const r = rows[jumpIdx];
+    r.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  /* ------------------------------------------------------------ 动作 */
+
+  function useCurrentAsA(msg) {
+    const text = window.__lab && window.__lab.getRaw ? window.__lab.getRaw() : '';
+    if (!text) { el.msg.textContent = '层级树里还没有结果，先执行一条命令'; return; }
+    el.textA.value = text;
+    el.hintA.textContent = '来自当前结果';
+    if (msg !== false) el.msg.textContent = '已把当前结果放到 A';
+    compute();
+  }
+
+  function setAsBaseline() {
+    useCurrentAsA(false);
+    el.msg.textContent = '当前结果已设为基线，再执行一次命令后点「对比上次」或「A ⇄ B」';
+  }
+
+  function snapshotInto(side, id) {
+    const s = S.snaps.find((x) => x.id === id);
+    if (!s) return;
+    if (side === 'A') {
+      el.textA.value = s.text;
+      el.hintA.textContent = snapLabel(s);
+    } else {
+      el.textB.value = s.text;
+      el.hintB.textContent = snapLabel(s);
+    }
+    compute();
+  }
+
+  function fillSample() {
+    el.textA.value = SAMPLE_A.join('\n');
+    el.textB.value = SAMPLE_B.join('\n');
+    el.hintA.textContent = '示例';
+    el.hintB.textContent = '示例';
+    compute();
+  }
+
+  const SAMPLE_A = [
+    'ROOT type=undefined mode=fullscreen override-mode=undefined requested-bounds=[0,0][0,0] bounds=[0,0][1440,2960]',
+    '  #0 Display 0 name="内置屏幕" type=undefined mode=fullscreen override-mode=fullscreen requested-bounds=[0,0][1440,2960] bounds=[0,0][1440,2960]',
+    '   #2 Leaf:36:36 type=undefined mode=fullscreen override-mode=undefined requested-bounds=[0,0][0,0] bounds=[0,0][1440,2960]',
+    '    #1 WindowToken{7ef270e type=2024 android.os.BinderProxy@3c9e909} type=undefined mode=fullscreen',
+    '     #0 18e152f ScreenDecorOverlayBottom type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '   #1 HideDisplayCutout:32:35 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '   #0 WindowedMagnification:0:31 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '    #5 Leaf:24:25 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '     #0 WindowToken{2f85abe type=2019 android.os.BinderProxy@daf1a40} type=undefined mode=fullscreen',
+    '      #0 c58b71f NavigationBar0 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '    #4 HideDisplayCutout:18:23 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '       #0 WindowToken{7e13656 type=2040 android.os.BinderProxy@300b618} type=undefined mode=fullscreen',
+    '        #0 5f686d7 NotificationShade type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '',
+    'Window{18e152f u0 ScreenDecorOverlayBottom}',
+    'Window{c58b71f u0 NavigationBar0}',
+    'Window{5f686d7 u0 NotificationShade}',
+    'Window{3fda154 u0 com.example.framworkcontent/com.example.framworkcontent.WindowDemoActivity}',
+  ];
+
+  const SAMPLE_B = [
+    'ROOT type=undefined mode=fullscreen override-mode=undefined requested-bounds=[0,0][0,0] bounds=[0,0][1440,2960]',
+    '  #0 Display 0 name="内置屏幕" type=undefined mode=fullscreen override-mode=fullscreen requested-bounds=[0,0][1440,2960] bounds=[0,0][1440,2960]',
+    '   #2 Leaf:36:36 type=undefined mode=fullscreen override-mode=undefined requested-bounds=[0,0][0,0] bounds=[0,0][1440,2960]',
+    '    #1 WindowToken{7ef270e type=2024 android.os.BinderProxy@3c9e909} type=undefined mode=fullscreen',
+    '     #0 18e152f ScreenDecorOverlayBottom type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '   #1 HideDisplayCutout:32:35 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '   #0 WindowedMagnification:0:31 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '    #5 Leaf:24:25 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '     #0 WindowToken{2f85abe type=2019 android.os.BinderProxy@daf1a40} type=undefined mode=fullscreen',
+    '      #0 c58b71f NavigationBar0 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '    #4 HideDisplayCutout:18:23 type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '       #0 WindowToken{7e13656 type=2040 android.os.BinderProxy@300b618} type=undefined mode=display',
+    '        #0 5f686d7 NotificationShade type=undefined mode=fullscreen bounds=[0,0][1440,2960]',
+    '    #3 Task=12 type=undefined mode=multi-window override-mode=multi-window requested-bounds=[0,0][720,2960] bounds=[0,0][720,2960]',
+    '     #0 Leaf:2:2 type=undefined mode=multi-window bounds=[0,0][720,2960]',
+    '',
+    'Window{18e152f u0 ScreenDecorOverlayBottom}',
+    'Window{c58b71f u0 NavigationBar0}',
+    'Window{5f686d7 u0 NotificationShade}',
+    'Window{9aa11bc u0 com.example.framworkcontent/com.example.framworkcontent.WindowDemoActivity}',
+    'Window{a733c15 u0 com.android.systemui.wallpapers.ImageWallpaper}',
+  ];
+
+  /* ------------------------------------------------------------ 初始化 */
+
+  function initDiff() {
+    wire();
+    if (!el.pane) return;
+
+    loadSnaps();
+
+    el.textA.addEventListener('input', () => { el.hintA.textContent = '手输'; });
+    el.textB.addEventListener('input', () => { el.hintB.textContent = '手输'; });
+
+    document.getElementById('diffRun').addEventListener('click', compute);
+    document.getElementById('diffWithPrev').addEventListener('click', diffWithPrevious);
+    document.getElementById('diffUseCurrent').addEventListener('click', () => useCurrentAsA(true));
+    document.getElementById('diffFillSample').addEventListener('click', fillSample);
+    document.getElementById('diffSwapAB').addEventListener('click', swap);
+    document.getElementById('diffSnapBaseline').addEventListener('click', setAsBaseline);
+    document.getElementById('diffCopy').addEventListener('click', copySummary);
+    document.getElementById('dClearA').addEventListener('click', () => {
+      el.textA.value = ''; el.hintA.textContent = '未设置'; compute();
+    });
+    document.getElementById('dClearB').addEventListener('click', () => {
+      el.textB.value = ''; el.hintB.textContent = '未设置'; compute();
+    });
+    el.snapA.addEventListener('change', (e) => snapshotInto('A', e.target.value));
+    el.snapB.addEventListener('change', (e) => snapshotInto('B', e.target.value));
+
+    for (const c of [el.optAddr, el.optTime, el.optNum, el.optFold]) {
+      c.addEventListener('change', () => { if (el.stage && !el.stage.hidden) compute(); });
+    }
+    el.optCtx.addEventListener('change', () => { if (el.stage && !el.stage.hidden) compute(); });
+
+    // 差异面板里 n / p 跳转
+    el.pane.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'n') { jumpDiff(1); e.preventDefault(); }
+      else if (e.key === 'p') { jumpDiff(-1); e.preventDefault(); }
+    });
+
+    // 首次进入时如果已有结果，自动放左边
+    if (!el.textA.value) {
+      const raw = window.__lab && window.__lab.getRaw ? window.__lab.getRaw() : '';
+      if (raw) {
+        el.textA.value = raw;
+        el.hintA.textContent = '来自当前结果';
+      }
+    }
+  }
+
+  function swap() {
+    const a = el.textA.value, b = el.textB.value;
+    el.textA.value = b; el.textB.value = a;
+    const ha = el.hintA.textContent, hb = el.hintB.textContent;
+    el.hintA.textContent = hb; el.hintB.textContent = ha;
+    if (el.stage && !el.stage.hidden) compute();
+  }
+
+  function summaryText() {
+    if (!el.stage || el.stage.hidden) return '';
+    const A = splitLines(el.textA.value), B = splitLines(el.textB.value);
+    const c = cfg();
+    const ops = D.pairMods(D.diff(D.normalize(A, c), D.normalize(B, c)), A, B, 0.5);
+    const st = D.stats(ops);
+    const scA = D.scopes(A), scB = D.scopes(B);
+    const out = [`# dumpsys diff · +${st.add} -${st.del} ~${st.mod}  (A ${A.length} 行 / B ${B.length} 行)`, ''];
+    for (const o of ops) {
+      if (o.t === '=') continue;
+      const path = (nodes, i) => (nodes[i] && nodes[i].path.length ? nodes[i].path.join(' › ') + ' › ' : '');
+      if (o.t === '~') {
+        out.push(`~ ${path(scA, o.ai)}`);
+        out.push(`  - ${A[o.ai]}`);
+        out.push(`  + ${B[o.bi]}`);
+      } else if (o.t === '-') {
+        out.push(`- ${path(scA, o.ai)}${A[o.ai]}`);
+      } else {
+        out.push(`+ ${path(scB, o.bi)}${B[o.bi]}`);
+      }
+    }
+    return out.join('\n');
+  }
+
+  async function copySummary() {
+    const text = summaryText();
+    if (!text) { el.msg.textContent = '先对比一次'; return; }
+    try {
+      await navigator.clipboard.writeText(text);
+      el.msg.textContent = `已复制 ${text.split('\n').filter((l) => /^[-+~]/.test(l)).length} 处差异`;
+    } catch {
+      el.msg.textContent = '复制失败（浏览器限制剪贴板）';
+    }
+  }
+
+  window.DiffLab = {
+    init: initDiff,
+    compute,
+    saveSnapshot,
+    diffWithPrevious,
+    useCurrentAsA,
+    swap,
+    fillSample,
+    summaryText,
+    get state() { return S; },
+    setText(a, b) { el.textA.value = a; el.textB.value = b; compute(); },
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDiff);
+  } else {
+    initDiff();
+  }
+})();
+
+</script>
+<script>
+/* ============================================================
    dumpsys tree — 前端
    1) 解析：按缩进把 dumpsys 文本还原成层级树
    2) 渲染：懒加载子节点，几万行也不一次性铺开
@@ -742,8 +1787,32 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-// 单文件版用 file:// 打开时没有同源服务，退回到本地 7788
-const API = location.protocol === 'file:' ? 'http://127.0.0.1:7788' : '';
+// 单文件版用 file:// 打开时没有同源服务，回退到本地桥接。
+// 端口不写死：server.js 被占会自动往后挪，这里按 7788~7800 逐个探。
+const IS_FILE = location.protocol === 'file:';
+const BASE_PORT = 7788;
+const LAST_PORT = 7800;
+let bridgePort = Number(new URLSearchParams(location.search).get('port')) || 0;
+
+function apiBase() {
+  return IS_FILE ? 'http://127.0.0.1:' + (bridgePort || BASE_PORT) : '';
+}
+
+function bridgePorts() {
+  const list = [];
+  const fromUrl = Number(new URLSearchParams(location.search).get('port')) || 0;
+  if (fromUrl) list.push(fromUrl);
+  if (bridgePort) list.push(bridgePort);
+  for (let p = BASE_PORT; p <= LAST_PORT; p++) list.push(p);
+  return [...new Set(list)];
+}
+
+// 挨个端口敲 /api/status，认哪一个是自己的桥接
+async function discoverBridge() {
+  if (!IS_FILE) return;
+  const port = await findBridgePort();
+  if (port) bridgePort = port;
+}
 
 const state = {
   model: null,      // 树根
@@ -1209,25 +2278,100 @@ async function refreshStatus(silent) {
   const spin = $('#refreshSpin');
   spin.classList.add('on');
   try {
-    const r = await fetch(API + '/api/status', { cache: 'no-store' });
+    if (IS_FILE) await discoverBridge();
+    const r = await fetch(apiBase() + '/api/status', { cache: 'no-store' });
     const st = await r.json();
     renderDevices(st);
+    $('#bootBtn').hidden = true;
     if (!st.ok) throw new Error(st.error || 'adb 不可用');
     if (!silent) setStats([{ html: `adb / 设备状态已刷新 · <b>${(st.devices || []).length}</b> 台设备` }]);
   } catch (e) {
     pill('bad', '桥接服务未连接');
     $('#devName').textContent = '连不上本地桥接服务';
-    $('#devSub').textContent = location.protocol === 'file:'
-      ? '单文件版要执行 adb，需先在项目目录跑 node server.js（监听 127.0.0.1:7788）'
+    $('#devSub').textContent = IS_FILE
+      ? '点右上角「启动服务」，或在项目目录跑 node server.js'
       : '先在项目目录运行 node server.js';
     $('#devChips').innerHTML = '';
     $('#devMeta').innerHTML = '已切到离线模式，可用「粘贴文本」手工解析';
     $('#devSel').innerHTML = '<option value="">离线</option>';
+    $('#bootBtn').hidden = !IS_FILE;
     if (!silent) setStats([{ t: String(e.message || e), cls: 'bad' }]);
-    if (location.protocol === 'file:' && !state.model) switchTab('paste');
+    if (IS_FILE && !state.model) switchTab('paste');
   } finally {
     spin.classList.remove('on');
   }
+}
+
+/* ------------------------------------------------------------ 启动桥接 */
+
+// 页面是 file:// 时没法直接拉 node，只能靠自定义协议把本机抬起（dev/boot-launcher.js）。
+// 没注册过协议时浏览器会静静失败，所以这里轮询若干次，等 2s 没起色就给手动命令。
+let booting = false;
+
+function bootHint() {
+  const box = $('#devMeta');
+  // 从当前页面 URL 推项目目录，避免写死路径
+  let here = '';
+  try {
+    here = decodeURIComponent(location.href.replace(/[^/]*$/, '')).replace(/^file:\/\//, '').replace(/\/$/, '');
+  } catch { /* ignore */ }
+  box.innerHTML = '<b>没起来。</b>先双击 <code>install-protocol.bat</code> 注册协议，再点一次「启动服务」。<br>' +
+    '或者手动开一个终端：<code>cd /d ' + esc(here.replace(/\//g, '\\')) + '</code> 然后 <code>node server.js</code>';
+}
+
+async function bootBridge() {
+  if (booting) return;
+  booting = true;
+  const btn = $('#bootBtn');
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '启动中…';
+  $('#devSub').textContent = '正在请求本机启动 node server.js …';
+
+  // 用真链接点击唤起自定义协议：这是在用户手势里发生的导航，浏览器才肯放行。
+  // （iframe / location.href 在 file:// 与无头环境下都会被静默拦掉）
+  const a = document.createElement('a');
+  a.href = 'dumpsys-tree://start/';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 2000);
+
+  const t0 = Date.now();
+  while (Date.now() - t0 < 12000) {
+    await new Promise((r) => setTimeout(r, 600));
+    const port = await findBridgePort();
+    if (port) {
+      bridgePort = port;
+      btn.textContent = old;
+      btn.disabled = false;
+      booting = false;
+      await refreshStatus(false);
+      return;
+    }
+  }
+
+  btn.textContent = old;
+  btn.disabled = false;
+  booting = false;
+  pill('bad', '桥接服务未连接');
+  $('#devName').textContent = '没能自动启动';
+  bootHint();
+}
+
+// 只探测、不记全局，bootBridge 里用
+async function findBridgePort() {
+  for (const port of bridgePorts()) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 800);
+      const r = await fetch('http://127.0.0.1:' + port + '/api/status', { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      const j = await r.json();
+      if (j && j.server && j.server.host === '127.0.0.1') return port;
+    } catch { /* next */ }
+  }
+  return 0;
 }
 
 /* ------------------------------------------------------------ 执行 */
@@ -1246,7 +2390,7 @@ async function runCommand(cmdArg) {
   setStats([{ html: `执行 <b>${esc(shortCmd(cmd))}</b> …` }]);
 
   try {
-    const r = await fetch(API + '/api/exec', {
+    const r = await fetch(apiBase() + '/api/exec', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ cmd, serial: state.serial }),
@@ -1297,6 +2441,11 @@ function ingest(text, cmd, meta) {
   $('#pathBar').style.display = 'none';
   state.selectedRow = null;
 
+  // 对比视图的快照库（最多 8 份，放 localStorage）
+  if (window.DiffLab && typeof window.DiffLab.saveSnapshot === 'function') {
+    try { window.DiffLab.saveSnapshot(text, state.meta ? state.meta.cmd : cmd); } catch { /* ignore */ }
+  }
+
   applyFilter($('#search').value.trim());
   if (state.nodes === 0) {
     treeEl.innerHTML = '<div class="empty"><p>这次输出没有缩进层级，切到「原文」看原始内容。</p></div>';
@@ -1335,6 +2484,7 @@ function historyNav(dir) {
 
 const QUICK = [
   'dumpsys window windows',
+  'dumpsys window containers',
   'dumpsys activity activities',
   'dumpsys activity top',
   'dumpsys -l',
@@ -1352,6 +2502,11 @@ const GUIDE = {
     what: '窗口管理器里所有窗口的快照。',
     shows: '每个 Window 的层级、mAttrs（类型/标志/重力）、Requested 与 Frames 尺寸、isVisible / isOnScreen、焦点与输入法状态。',
     use: '界面错位、悬浮窗盖不住、状态栏/导航栏异常、窗口不显示、想确认某个窗口的 frame 到底多大。',
+  },
+  'dumpsys window containers': {
+    what: '窗口容器树：从 Display 一路往下到 WindowToken / Window 的父子结构。',
+    shows: '每个容器的 type / mode / override-mode、requested-bounds 与 bounds、以及 #n 的层级编号；Task、Activity、WindowToken、NavigationBar、NotificationShade 各自挂在哪一层一目了然。',
+    use: '判断某个窗口归属哪个 Task/Display、分屏或自由窗口的容器嵌套对不对、Activity 被塞进了哪个 Task、容器 bounds 与窗口实际 frame 对不上。比 `window windows` 更结构化，行数也少得多。',
   },
   'dumpsys activity activities': {
     what: 'Activity 栈与任务（Task）的完整状态。',
@@ -1528,7 +2683,7 @@ let servicesLoaded = false;
 async function loadServices(force) {
   if (servicesLoaded && !force) return services;
   try {
-    const r = await fetch(API + '/api/services', { cache: 'no-store' });
+    const r = await fetch(apiBase() + '/api/services', { cache: 'no-store' });
     const d = await r.json();
     services = Array.isArray(d.services) ? d.services : [];
     servicesLoaded = services.length > 0;
@@ -1609,6 +2764,7 @@ function init() {
   });
 
   $('#refreshBtn').addEventListener('click', () => refreshStatus(false));
+  $('#bootBtn').addEventListener('click', bootBridge);
   $('#guideBtn').addEventListener('click', toggleGuide);
   $('#themeBtn').addEventListener('click', toggleTheme);
   $('#devSel').addEventListener('change', (e) => {
@@ -1637,6 +2793,11 @@ function init() {
   });
 
   $('#copyBtn').addEventListener('click', copyJSON);
+
+  $('#diffLastBtn').addEventListener('click', () => {
+    switchTab('diff');
+    if (window.DiffLab) window.DiffLab.diffWithPrevious();
+  });
 
   $('#parseBtn').addEventListener('click', () => {
     const txt = $('#pasteArea').value;
@@ -1671,6 +2832,8 @@ function init() {
 // 给无头验证留的钩子
 window.__lab = {
   state,
+  bridgePort: () => bridgePort,
+  getRaw: () => state.raw,
   runCommand,
   applyFilter,
   ingest,
@@ -1680,6 +2843,7 @@ window.__lab = {
   toggleGuide,
   setGuide,
   refreshStatus: () => refreshStatus(true),
+  switchTab,
 };
 
 init();
